@@ -4,8 +4,10 @@ on:
   workflow_dispatch:
   repository_dispatch:
     types: [sync-winscp-trans]
-  schedule:
-    - cron: '20 */4 * * *'
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/sync-winscp-trans.yml'
 
 permissions:
   contents: write

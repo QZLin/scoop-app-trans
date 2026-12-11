@@ -50,8 +50,9 @@ branch. It validates the manifests before replacing existing WinSCP manifests,
 removes translations no longer present upstream, and skips commits when nothing
 has changed.
 
-It runs every four hours, can be run manually from GitHub Actions, and accepts
-`repository_dispatch` events with event type `sync-winscp-trans`. An external
+It runs when `.github/workflows/sync-winscp-trans.yml` is pushed to `master`,
+can be run manually from GitHub Actions, and accepts `repository_dispatch`
+events with event type `sync-winscp-trans`. An external
 caller needs a token with write access to this repository to send that event.
 The `sync-winscp-trans` branch is intentionally empty; the workflow lives on
 `master` so manual and repository dispatch triggers are available.
