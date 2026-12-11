@@ -1,7 +1,7 @@
 # Scoop App Translations
 
 <!-- Uncomment the following line after replacing placeholders -->
-[![Tests](https://github.com/QZLin/scoop-app-trans/actions/workflows/ci.yml/badge.svg)](https://github.com/QZLin/scoop-app-trans/actions/workflows/ci.yml) [![Excavator](https://github.com/QZLin/scoop-app-trans/actions/workflows/excavator.yml/badge.svg)](https://github.com/QZLin/scoop-app-trans/actions/workflows/excavator.yml)
+[![Tests](https://github.com/QZLin/scoop-app-trans/actions/workflows/ci.yml/badge.svg)](https://github.com/QZLin/scoop-app-trans/actions/workflows/ci.yml) [![Sync manifests](https://github.com/QZLin/scoop-app-trans/actions/workflows/sync-winscp-trans.yml/badge.svg)](https://github.com/QZLin/scoop-app-trans/actions/workflows/sync-winscp-trans.yml)
 
 Template bucket for [Scoop](https://scoop.sh), the Windows command-line installer.
 
@@ -40,3 +40,18 @@ To make a new manifest contribution, please read the [Contributing
 Guide](https://github.com/ScoopInstaller/.github/blob/main/.github/CONTRIBUTING.md)
 and [App Manifests](https://github.com/ScoopInstaller/Scoop/wiki/App-Manifests)
 wiki page.
+
+## WinSCP translation synchronization
+
+The Sync WinSCP translation manifests workflow copies all `winscp-*.json`
+files from [QZLin/winscp-trans](https://github.com/QZLin/winscp-trans)'s
+`main` branch into `bucket/` and commits changes to this repository's `master`
+branch. It validates the manifests before replacing existing WinSCP manifests,
+removes translations no longer present upstream, and skips commits when nothing
+has changed.
+
+It runs every four hours, can be run manually from GitHub Actions, and accepts
+`repository_dispatch` events with event type `sync-winscp-trans`. An external
+caller needs a token with write access to this repository to send that event.
+The `sync-winscp-trans` branch is intentionally empty; the workflow lives on
+`master` so manual and repository dispatch triggers are available.

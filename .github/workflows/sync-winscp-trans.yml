@@ -1,0 +1,67 @@
+name: Sync WinSCP translation manifests
+
+on:
+  workflow_dispatch:
+  repository_dispatch:
+    types: [sync-winscp-trans]
+  schedule:
+    - cron: '20 */4 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-winscp-trans-master
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout master
+        uses: actions/checkout@v4
+        with:
+          ref: master
+      - name: Checkout upstream manifests
+        uses: actions/checkout@v4
+        with:
+          repository: QZLin/winscp-trans
+          ref: main
+          path: upstream
+          persist-credentials: false
+      - name: Validate and sync manifests
+        shell: bash
+        run: |
+          python - <<'PYTHON'
+          import json
+          import shutil
+          from pathlib import Path
+
+          manifests = sorted(Path('upstream').glob('winscp-*.json'))
+          if not manifests:
+              raise SystemExit('No WinSCP translation manifests found upstream.')
+          for manifest in manifests:
+              data = json.loads(manifest.read_text(encoding='utf-8'))
+              for field in ('version', 'url', 'hash'):
+                  if not isinstance(data.get(field), str) or not data[field]:
+                      raise SystemExit(f'{manifest}: missing or invalid {field}')
+          bucket = Path('bucket')
+          bucket.mkdir(exist_ok=True)
+          for manifest in bucket.glob('winscp-*.json'):
+              manifest.unlink()
+          for manifest in manifests:
+              shutil.copyfile(manifest, bucket / manifest.name)
+          print(f'Synced {len(manifests)} manifests.')
+          PYTHON
+      - name: Commit changes to master
+        shell: bash
+        run: |
+          git add -- 'bucket/winscp-*.json'
+          if git diff --cached --quiet; then
+            echo 'Manifests are already up to date.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Sync WinSCP translation manifests from QZLin/winscp-trans'
+          git push origin HEAD:master
